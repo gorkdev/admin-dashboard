@@ -11,16 +11,17 @@ import type { Screens } from "@/lib/i18n-screens";
 import type { Dict } from "@/lib/i18n";
 import { PendingButton } from "@/components/ui/submit-button";
 import { toast } from "@/components/ui/toast";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Field, TextInput } from "@/components/ui/field";
+import { checkPerson, hasErrors, type PersonFields } from "@/lib/validate";
 
 type S = Screens["settings"];
 
-const inputCls =
-  "h-10 w-full rounded-lg border bg-bg px-3 outline-none hover:border-control focus-visible:border-brand focus-visible:outline-none aria-invalid:border-danger";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="border-b pb-8 last:border-b-0">
-      <h2 className="text-base leading-6 font-semibold">{title}</h2>
+      <h2 className="text-title font-semibold">{title}</h2>
       {hint && <p className="mt-1 text-muted">{hint}</p>}
       <div className="mt-5">{children}</div>
     </section>
@@ -36,20 +37,32 @@ function useSavedToast(state: SaveState, s: S) {
 
 export function ProfileForm({ s, profile }: { s: S; profile: { name: string; email: string } }) {
   const [state, action, pending] = useActionState(saveProfile, {});
+  const [fields, setFields] = useState<PersonFields>({});
+  const [seen, setSeen] = useState(0);
+  if (state.at && state.at !== seen) {
+    setSeen(state.at);
+    setFields(state.error === "name" ? { name: "short" } : state.error === "email" ? { email: "format" } : {});
+  }
   useSavedToast(state, s);
   return (
-    <form action={action} noValidate className="grid gap-5">
-      <label className="grid gap-1.5">
-        <span className="font-medium">{s.name}</span>
-        <input name="name" defaultValue={profile.name} autoComplete="name" aria-invalid={state.error === "name"} aria-describedby="name-error" className={inputCls} />
-        {state.error === "name" && <span id="name-error" className="text-[13px] text-danger">{s.nameError}</span>}
-      </label>
-      <label className="grid gap-1.5">
-        <span className="font-medium">{s.email}</span>
-        <input name="email" type="email" defaultValue={profile.email} autoComplete="email" aria-invalid={state.error === "email"} aria-describedby="email-error" className={inputCls} />
-        {state.error === "email" && <span id="email-error" className="text-[13px] text-danger">{s.emailError}</span>}
-      </label>
-      <div>
+    <form
+      action={action}
+      noValidate
+      onSubmit={(e) => {
+        const d = new FormData(e.currentTarget);
+        const found = checkPerson(String(d.get("name") ?? ""), String(d.get("email") ?? ""));
+        setFields(found);
+        if (hasErrors(found)) e.preventDefault();
+      }}
+      className="grid gap-4"
+    >
+      <Field id="profile-name" label={s.name} error={fields.name ? s.nameError : null}>
+        <TextInput id="profile-name" name="name" defaultValue={profile.name} autoComplete="name" invalid={Boolean(fields.name)} />
+      </Field>
+      <Field id="profile-email" label={s.email} error={fields.email ? s.emailError : null}>
+        <TextInput id="profile-email" name="email" type="email" inputMode="email" defaultValue={profile.email} autoComplete="email" invalid={Boolean(fields.email)} />
+      </Field>
+      <div className="mt-2">
         <PendingButton pending={pending}>{s.save}</PendingButton>
       </div>
     </form>
@@ -95,7 +108,22 @@ export function SecurityPanel({
   const [list, setList] = useState(sessions);
   const [pending2fa, start2fa] = useTransition();
   const [ending, setEnding] = useState<string | null>(null);
-  const [, startEnd] = useTransition();
+  const [asking, setAsk] = useState<(typeof sessions)[number] | null>(null);
+  const [endPending, startEnd] = useTransition();
+  function end(id: string) {
+    setEnding(id);
+    startEnd(async () => {
+      try {
+        const left = await endSession(id);
+        setList((l) => l.filter((y) => left.includes(y.id)));
+        toast(s.sessionEnded);
+      } catch {
+        toast(s.testModeError, "error");
+      }
+      setEnding(null);
+      setAsk(null);
+    });
+  }
 
   return (
     <div className="grid gap-8">
@@ -138,19 +166,7 @@ export function SecurityPanel({
                   className="btn-secondary h-8"
                   pending={ending === x.id}
                   disabled={ending !== null}
-                  onClick={() => {
-                    setEnding(x.id);
-                    startEnd(async () => {
-                      try {
-                        const left = await endSession(x.id);
-                        setList((l) => l.filter((y) => left.includes(y.id)));
-                        toast(s.sessionEnded);
-                      } catch {
-                        toast(s.testModeError, "error");
-                      }
-                      setEnding(null);
-                    });
-                  }}
+                  onClick={() => setAsk(x)}
                 >
                   {s.endSession}
                 </PendingButton>
@@ -159,6 +175,16 @@ export function SecurityPanel({
           ))}
         </ul>
       </Section>
+      <ConfirmDialog
+        open={asking !== null}
+        title={s.endSessionTitle.replace("{device}", asking?.device ?? "")}
+        body={s.endSessionBody}
+        confirm={s.endSession}
+        cancel={s.cancel}
+        pending={endPending}
+        onConfirm={() => asking && end(asking.id)}
+        onCancel={() => setAsk(null)}
+      />
     </div>
   );
 }

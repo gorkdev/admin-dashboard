@@ -2,8 +2,9 @@ import type { Locale } from "./prefs-shared";
 
 const intlLocale: Record<Locale, string> = { tr: "tr-TR", en: "en-GB" };
 
-/** 18.420,50 TL (tr) or 18,420.50 TL (en). */
-export function money(value: number, locale: Locale, fractionDigits = 2) {
+/** 18.420,50 TL (tr) or 18,420.50 TL (en). Whole amounts drop the kuruş: 1.500 TL. */
+export function money(value: number, locale: Locale, fractionDigits?: number) {
+  if (fractionDigits === undefined) fractionDigits = Math.round(value * 100) % 100 === 0 ? 0 : 2;
   const n = new Intl.NumberFormat(intlLocale[locale], {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,

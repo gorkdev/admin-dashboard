@@ -57,7 +57,7 @@ export function TakingsChart({
   return (
     <figure className="mt-6">
       <div className="relative">
-        <span className="num absolute -top-5 right-0 text-xs leading-4 text-muted">{topLabel}</span>
+        <span className="num absolute -top-5 right-0 text-caption text-muted">{topLabel}</span>
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="block h-auto w-full overflow-visible">
           <g stroke="var(--line)" strokeWidth="1" shapeRendering="crispEdges">
             <line x1="0" y1="0.5" x2={W} y2="0.5" strokeDasharray="2 4" />
@@ -80,14 +80,14 @@ export function TakingsChart({
           <circle cx={x(nowHour)} cy={y(nowValue)} r="4" fill="var(--brand)" stroke="var(--bg)" strokeWidth="2" />
         </svg>
       </div>
-      <div className="mono mt-2 flex justify-between text-xs leading-4 text-muted" aria-hidden>
+      <div className="mono mt-2 flex justify-between text-caption text-muted" aria-hidden>
         <span>00:00</span>
         <span>06:00</span>
         <span>12:00</span>
         <span>18:00</span>
         <span>23:59</span>
       </div>
-      <figcaption className="mt-3 flex gap-4 text-[13px] leading-[18px] text-muted">
+      <figcaption className="mt-3 flex gap-4 text-small text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden className="h-0.5 w-3 rounded-full bg-brand" />
           {legend.today}

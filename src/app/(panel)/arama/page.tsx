@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { getPrefs } from "@/lib/prefs";
 import { getDict } from "@/lib/i18n";
 import { getScreens } from "@/lib/i18n-screens";
@@ -66,15 +67,16 @@ export default async function SearchPage({ searchParams }: PageProps<"/arama">) 
   return (
     <>
       <div className="border-b pb-5">
-        <h1 className="text-[28px] leading-9 font-medium tracking-[-0.01em]">{t.search.title}</h1>
-        <form action="/arama" className="mt-4 max-w-xl">
+        <h1 className="text-page font-medium tracking-[-0.01em]">{t.search.title}</h1>
+        <form action="/arama" role="search" className="relative mt-4 max-w-xl">
+          <Search aria-hidden size={16} strokeWidth={1.75} className="pointer-events-none absolute top-3 left-3 text-muted" />
           <input
             name="q"
             type="search"
             defaultValue={q}
             aria-label={t.search.label}
             placeholder={t.search.placeholder}
-            className="h-10 w-full rounded-lg border bg-bg px-3 outline-none placeholder:text-muted hover:border-control focus-visible:border-brand focus-visible:outline-none"
+            className="h-10 w-full rounded-lg border bg-bg pr-3 pl-9 outline-none placeholder:text-muted hover:border-control focus-visible:border-brand focus-visible:outline-none"
           />
         </form>
       </div>
@@ -91,7 +93,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/arama">) 
               <Link href={open("kullanicilar", u.code)} className={row}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{u.name}</span>
-                  <span className="block truncate text-[13px] leading-[18px] text-muted">{u.email}</span>
+                  <span className="block truncate text-small text-muted">{u.email}</span>
                 </span>
                 <Tag status={u.status}>{s.users.statuses[u.status]}</Tag>
               </Link>

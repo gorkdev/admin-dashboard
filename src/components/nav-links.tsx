@@ -44,7 +44,7 @@ export function NavLinks({
       {navGroups.map((group, i) => (
         <div key={group.label} className="grid grid-cols-[minmax(0,1fr)] gap-0.5">
           <div className={`relative h-7 ${i === 0 ? "" : "mt-4"}`}>
-            <span className="nav-label absolute inset-x-0 bottom-1 px-2.5 text-xs leading-4 font-medium text-muted">
+            <span className="nav-label absolute inset-x-0 bottom-1 px-2.5 text-caption font-medium text-muted">
               {labels[group.label]}
             </span>
             {collapsible && i > 0 && (

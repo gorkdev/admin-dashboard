@@ -22,7 +22,7 @@ export function StatusPage({
           <Logo name={product} />
         </Link>
         {code && <p className="mono mt-10 text-muted">{code}</p>}
-        <h1 className={`${code ? "mt-2" : "mt-10"} text-2xl leading-8 font-medium tracking-[-0.01em]`}>{title}</h1>
+        <h1 className={`${code ? "mt-2" : "mt-10"} text-heading font-medium tracking-[-0.01em]`}>{title}</h1>
         <p className="mt-2 text-muted">{body}</p>
         <div className="mt-6">{action}</div>
       </div>

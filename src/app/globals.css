@@ -114,6 +114,25 @@
 }
 
 @theme inline {
+  /* Type scale: every text size in the app comes from here. */
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-lead: 18px;
+  --text-lead--line-height: 28px;
+  --text-stat: 20px;
+  --text-stat--line-height: 28px;
+  --text-heading: 24px;
+  --text-heading--line-height: 32px;
+  --text-page: 28px;
+  --text-page--line-height: 36px;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -206,6 +225,12 @@
   .btn-secondary:hover:not(:disabled) {
     background: var(--hover);
   }
+  /* A button with its own border shows focus on that border, not as a second ring. */
+  .btn-secondary:focus-visible {
+    outline: none;
+    border-color: var(--brand);
+    box-shadow: inset 0 0 0 1px var(--brand);
+  }
   .btn-danger {
     background: var(--danger);
     color: #ffffff;
@@ -250,6 +275,13 @@
     height: 6px;
     border-radius: 50%;
     background: currentColor;
+  }
+  .tag-icon {
+    gap: 4px;
+    padding-left: 6px;
+  }
+  .tag-icon::before {
+    display: none;
   }
   .tag-success {
     background: var(--success-soft);
@@ -304,9 +336,9 @@ html[data-sidebar="collapsed"] {
   transition: opacity 160ms var(--ease-out);
   white-space: nowrap;
 }
-html[data-sidebar="collapsed"] .nav-label,
-html[data-sidebar="collapsed"] .nav-text,
-html[data-sidebar="collapsed"] .me-text {
+html[data-sidebar="collapsed"] .sidebar .nav-label,
+html[data-sidebar="collapsed"] .sidebar .nav-text,
+html[data-sidebar="collapsed"] .sidebar .me-text {
   opacity: 0;
   pointer-events: none;
 }
@@ -315,17 +347,17 @@ html[data-sidebar="collapsed"] .sidebar,
 html[data-sidebar="collapsed"] .sidebar-scroll {
   overflow: visible;
 }
-html[data-sidebar="collapsed"] .nav-item {
+html[data-sidebar="collapsed"] .sidebar .nav-item {
   gap: 0;
 }
-html[data-sidebar="collapsed"] .nav-text {
+html[data-sidebar="collapsed"] .sidebar .nav-text {
   flex: 0 0 0;
 }
 .nav-divider {
   opacity: 0;
   transition: opacity 160ms var(--ease-out);
 }
-html[data-sidebar="collapsed"] .nav-divider {
+html[data-sidebar="collapsed"] .sidebar .nav-divider {
   opacity: 1;
 }
 
@@ -348,8 +380,8 @@ html[data-sidebar="collapsed"] .nav-divider {
   transition: opacity 120ms, translate 120ms;
   z-index: 50;
 }
-html[data-sidebar="collapsed"] .nav-item:hover .nav-tip,
-html[data-sidebar="collapsed"] .nav-item:focus-visible .nav-tip {
+html[data-sidebar="collapsed"] .sidebar .nav-item:hover .nav-tip,
+html[data-sidebar="collapsed"] .sidebar .nav-item:focus-visible .nav-tip {
   opacity: 1;
   translate: 0 -50%;
 }
@@ -375,8 +407,18 @@ html[data-sidebar="collapsed"] .nav-item:focus-visible .nav-tip {
 .popover {
   animation: pop-in 140ms var(--ease-out);
 }
+.popover[data-leaving="true"] {
+  animation: pop-out 120ms var(--ease-out) forwards;
+  pointer-events: none;
+}
 @keyframes pop-in {
   from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+@keyframes pop-out {
+  to {
     opacity: 0;
     translate: 0 -4px;
   }

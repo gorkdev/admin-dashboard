@@ -20,12 +20,12 @@ export default async function LoginPage() {
   return (
     <main className="grid min-h-dvh place-items-center bg-sunken px-4 py-10">
       <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <LogoMark size={44} />
-          <p className="text-[15px] leading-5 font-semibold tracking-[-0.01em]">{product}</p>
+        <div className="flex items-center justify-center gap-2.5">
+          <LogoMark size={32} />
+          <span className="text-title font-semibold tracking-[-0.01em]">{product}</span>
         </div>
-        <div className="mt-8 rounded-xl border bg-bg p-6 sm:p-8">
-          <h1 className="text-center text-2xl leading-8 font-medium tracking-[-0.01em]">{s.title}</h1>
+        <div className="mt-6 rounded-xl border bg-bg p-6 sm:p-8">
+          <h1 className="mb-6 text-heading font-medium tracking-[-0.01em]">{s.title}</h1>
           <LoginForm s={s} />
         </div>
       </div>

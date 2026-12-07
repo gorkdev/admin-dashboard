@@ -1,5 +1,6 @@
 "use client";
 
+import { usePresence } from "./ui/use-presence";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, Monitor, Moon, Sun } from "lucide-react";
@@ -23,6 +24,7 @@ export function PrefsMenu({
   locale: Locale;
 }) {
   const [open, setOpen] = useState(false);
+  const menu = usePresence(open);
   const [theme, setTheme] = useState(initialTheme);
   const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -71,9 +73,9 @@ export function PrefsMenu({
       >
         <ThemeIcon aria-hidden size={18} strokeWidth={1.75} />
       </button>
-      {open && (
-        <div role="menu" aria-label={labels.button} className="popover absolute top-11 right-0 z-40 w-56 rounded-xl bg-bg p-1.5 shadow-pop">
-          <p className="px-2.5 pt-1.5 pb-1 text-xs leading-4 font-medium text-muted">{labels.theme}</p>
+      {menu.mounted && (
+        <div role="menu" aria-label={labels.button} data-leaving={menu.leaving} className="popover absolute top-11 right-0 z-40 w-56 rounded-xl bg-bg p-1.5 shadow-pop">
+          <p className="px-2.5 pt-1.5 pb-1 text-caption font-medium text-muted">{labels.theme}</p>
           {(["light", "dark", "system"] as const).map((t) => {
             const Icon = themeIcons[t];
             return (
@@ -92,7 +94,7 @@ export function PrefsMenu({
             );
           })}
           <div className="my-1.5 h-px bg-line" />
-          <p className="px-2.5 pt-1 pb-1 text-xs leading-4 font-medium text-muted">{labels.language}</p>
+          <p className="px-2.5 pt-1 pb-1 text-caption font-medium text-muted">{labels.language}</p>
           {languages.map((l) => {
             const loading = isPending && pendingLocale === l.value;
             return (

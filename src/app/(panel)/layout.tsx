@@ -20,7 +20,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/">) {
       <div className="shell-main">
         <Topbar
           labels={{ product: dict.product, nav: dict.nav, search: dict.search, prefs: dict.prefs }}
-          logoutLabel={s.me.logout}
+          me={s.me}
           sidebar={sidebar}
           theme={theme}
           locale={locale}

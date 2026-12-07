@@ -72,7 +72,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
     <>
       <div className="flex items-end justify-between gap-4 border-b pb-5">
         <div className="min-w-0">
-          <h1 className="text-[28px] leading-9 font-medium tracking-[-0.01em]">{d.title}</h1>
+          <h1 className="text-page font-medium tracking-[-0.01em]">{d.title}</h1>
           <p className="text-muted first-letter:uppercase">{longDate(NOW, locale)}</p>
         </div>
         <Link href="/kullanicilar?davet=1" className="btn btn-primary">
@@ -86,17 +86,17 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           <div className="flex flex-wrap gap-x-12 gap-y-4">
             <div>
               <h2 className="font-medium text-muted">{d.takings}</h2>
-              <p className="num mt-1 text-[28px] leading-9 font-medium tracking-[-0.01em]">
+              <p className="num mt-1 text-page font-medium tracking-[-0.01em]">
                 {money(today.takings, locale)}
               </p>
-              <p className="mt-0.5 text-[13px] leading-[18px] text-muted">{d.asOf(time(NOW, locale))}</p>
+              <p className="mt-0.5 text-small text-muted">{d.asOf(time(NOW, locale))}</p>
             </div>
             <div>
               <h2 className="font-medium text-muted">{d.yesterday}</h2>
-              <p className="num mt-1 text-[28px] leading-9 font-medium tracking-[-0.01em] text-muted">
+              <p className="num mt-1 text-page font-medium tracking-[-0.01em] text-muted">
                 {money(today.yesterdayTotal, locale)}
               </p>
-              <p className="mt-0.5 text-[13px] leading-[18px] text-muted">
+              <p className="mt-0.5 text-small text-muted">
                 {d.sameTime} <span className="num">{money(today.yesterdaySameTime, locale)}</span>
               </p>
             </div>
@@ -115,7 +115,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <div className="min-w-0">
           <div className="flex items-baseline justify-between">
             <h2 className="font-semibold">{d.pendingTitle}</h2>
-            <span className="text-[13px] text-muted">{d.pendingCount(pending.length)}</span>
+            <span className="text-small text-muted">{d.pendingCount(pending.length)}</span>
           </div>
           <ul className="mt-3">
             {pending.map((p) => {
@@ -132,10 +132,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
                     href={p.href}
                     className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-3 transition-colors hover:bg-hover"
                   >
-                    <span className="num w-8 shrink-0 text-right text-base leading-6 font-medium">{p.count}</span>
+                    <span className="num w-8 shrink-0 text-right text-title font-medium">{p.count}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-medium">{copy.title}</span>
-                      <span className="block truncate text-[13px] leading-[18px] text-muted">{sub}</span>
+                      <span className="block truncate text-small text-muted">{sub}</span>
                     </span>
                     <ChevronRight aria-hidden size={16} strokeWidth={1.75} className="shrink-0 text-muted" />
                   </Link>
@@ -148,7 +148,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
       <section className="pt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base leading-6 font-semibold">{d.periodTitle[period]}</h2>
+          <h2 className="text-title font-semibold">{d.periodTitle[period]}</h2>
           <PeriodSwitch
             label={d.periodGroup}
             value={period}
@@ -164,8 +164,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               } ${i > 0 ? "xl:border-l" : ""}`}
             >
               <dt className="text-muted">{st.label}</dt>
-              <dd className="num mt-1.5 text-xl leading-7 font-medium">{st.value}</dd>
-              <dd className="mt-1.5 text-[13px] leading-[18px] text-muted">
+              <dd className="num mt-1.5 text-stat font-medium">{st.value}</dd>
+              <dd className="mt-1.5 text-small text-muted">
                 {st.change && <span className={`${st.tone} font-medium`}>{st.change}</span>} {st.rest}
               </dd>
             </div>
@@ -175,7 +175,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
 
       <section className="pt-10">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-base leading-6 font-semibold">{d.recent}</h2>
+          <h2 className="text-title font-semibold">{d.recent}</h2>
           <a href="/tahsilatlar/disa-aktar" download className="btn btn-secondary">
             <Download aria-hidden size={16} strokeWidth={1.75} />
             {d.csv}
@@ -201,7 +201,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         <div className="mt-4 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left">
             <thead>
-              <tr className="text-xs leading-4 font-medium text-muted">
+              <tr className="text-caption font-medium text-muted">
                 <th scope="col" className="border-b py-2.5 pr-6 text-right font-medium">{t.table.amount}</th>
                 <th scope="col" className="border-b py-2.5 pr-6 font-medium">{t.table.status}</th>
                 <th scope="col" className="border-b py-2.5 pr-6 font-medium">{t.table.organisation}</th>

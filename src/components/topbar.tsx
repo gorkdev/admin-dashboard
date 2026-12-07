@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LogOut, Menu, PanelLeft, Search, X } from "lucide-react";
-import { logout } from "@/lib/actions";
+import { useLogout } from "./logout-dialog";
+import type { Screens } from "@/lib/i18n-screens";
 import { useRouter } from "next/navigation";
 import { NavLinks } from "./nav-links";
 import { Logo } from "./logo";
@@ -16,19 +17,20 @@ type Labels = Pick<Dict, "product" | "nav" | "search" | "prefs">;
 
 export function Topbar({
   labels,
-  logoutLabel,
+  me,
   sidebar,
   theme,
   locale,
 }: {
   labels: Labels;
-  logoutLabel: string;
+  me: Screens["me"];
   sidebar: SidebarState;
   theme: Theme;
   locale: Locale;
 }) {
   const [collapsed, setCollapsed] = useState(sidebar === "collapsed");
   const [drawer, setDrawer] = useState(false);
+  const { ask, dialog } = useLogout(me);
   const searchRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -103,7 +105,7 @@ export function Topbar({
         />
         <kbd
           aria-hidden
-          className="pointer-events-none absolute top-2 right-2 grid h-5 min-w-5 place-items-center rounded border border-b-2 bg-bg px-1 font-mono text-[11px] text-muted"
+          className="pointer-events-none absolute top-2 right-2 grid h-5 min-w-5 place-items-center rounded border border-b-2 bg-bg px-1 font-mono text-micro text-muted"
         >
           /
         </kbd>
@@ -149,13 +151,20 @@ export function Topbar({
         <div className="flex-1 overflow-y-auto p-4">
           <NavLinks labels={labels.nav} onNavigate={() => setDrawer(false)} />
         </div>
-        <form action={logout} className="shrink-0 border-t p-4">
-          <button type="submit" className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 font-medium text-muted hover:bg-hover hover:text-fg">
+        <div className="shrink-0 border-t p-4">
+          <button
+            type="button"
+            onClick={() => {
+              setDrawer(false);
+              ask();
+            }}
+            className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 font-medium text-muted hover:bg-hover hover:text-fg">
             <LogOut aria-hidden size={18} strokeWidth={1.75} />
-            {logoutLabel}
+            {me.logout}
           </button>
-        </form>
+        </div>
       </div>
+      {dialog}
     </header>
   );
 }

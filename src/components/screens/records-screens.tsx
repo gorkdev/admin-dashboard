@@ -14,6 +14,7 @@ import { ListToolbar } from "@/components/list/list-toolbar";
 import { Fields, Sheet } from "@/components/ui/sheet";
 import { Tag } from "@/components/ui/tag";
 import { CopyCode } from "@/components/copy-code";
+import { Notice } from "@/components/ui/field";
 
 const nf = (l: Locale) => (l === "tr" ? "tr-TR" : "en-GB");
 const day = (iso: string, l: Locale) => dateTime(new Date(iso), l).slice(0, 10);
@@ -91,7 +92,7 @@ export function OrgsScreen({
                 <span className="truncate font-medium">{r.name}</span>
                 <Tag status={r.status}>{o.statuses[r.status]}</Tag>
               </span>
-              <span className="text-[13px] leading-[18px] text-muted">
+              <span className="text-small text-muted">
                 {o.plans[r.plan]} · {r.city} · {r.users} {o.users.toLocaleLowerCase(nf(locale))}
               </span>
             </span>
@@ -223,9 +224,11 @@ export function PaymentsScreen({
             ]}
           />
           {shown.method === "transfer" && shown.status === "pending" && (
-            <p className="mt-4 rounded-lg bg-sunken px-3 py-2.5 text-muted">
-              {p.transferNote} <strong className="mono font-semibold text-fg">{shown.code}</strong>
-            </p>
+            <div className="mt-4">
+              <Notice tone="info">
+                {p.transferNote} <strong className="mono font-semibold">{shown.code}</strong>
+              </Notice>
+            </div>
           )}
         </Sheet>
       )}
@@ -354,7 +357,7 @@ export function ActivityScreen({
       cell: (r) => (
         <span className="min-w-0">
           <span className="block font-medium">{r.actor}</span>
-          <span className="block text-[13px] leading-[18px] text-muted">{role(r.role)}</span>
+          <span className="block text-small text-muted">{role(r.role)}</span>
         </span>
       ),
     },

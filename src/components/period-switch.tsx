@@ -44,7 +44,7 @@ export function PeriodSwitch<P extends string>({
             aria-busy={loading}
             disabled={isPending}
             onClick={() => choose(o.value)}
-            className={`relative h-8 rounded-md px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+            className={`relative h-8 rounded-md px-3 text-small font-medium whitespace-nowrap transition-colors ${
               selected ? "bg-bg text-fg shadow-[0_0_0_1px_var(--line)]" : "text-muted enabled:hover:text-fg"
             } ${loading ? "text-muted" : ""}`}
           >

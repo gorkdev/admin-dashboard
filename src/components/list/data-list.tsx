@@ -93,7 +93,7 @@ export function DataList<T>({
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full border-separate border-spacing-0 text-left">
           <thead>
-            <tr className="text-xs leading-4 text-muted">
+            <tr className="text-caption text-muted">
               {columns.map((c) => (
                 <th
                   key={c.key}

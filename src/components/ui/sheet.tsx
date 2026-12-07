@@ -57,7 +57,7 @@ export function Sheet({
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b px-6 py-4">
           <div className="min-w-0">
-            <h2 className="truncate text-lg leading-7 font-semibold">{title}</h2>
+            <h2 className="truncate text-lead font-semibold">{title}</h2>
             {subtitle && <div className="mt-0.5 text-muted">{subtitle}</div>}
           </div>
           <button type="button" onClick={onClose} aria-label={closeLabel} className="icon-btn -mr-2 shrink-0">

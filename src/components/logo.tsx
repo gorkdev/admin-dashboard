@@ -20,7 +20,7 @@ export function Logo({ name, showName = true }: { name: string; showName?: boole
     <span className="flex min-w-0 items-center gap-2.5">
       <LogoMark />
       {showName && (
-        <span className="nav-text truncate text-[15px] font-semibold tracking-[-0.01em]">{name}</span>
+        <span className="nav-text truncate text-title font-semibold tracking-[-0.01em]">{name}</span>
       )}
     </span>
   );

@@ -16,7 +16,7 @@ export function CopyCode({ code, label, done }: { code: string; label: string; d
       type="button"
       onClick={copy}
       aria-label={`${label}: ${code}`}
-      className="group/copy inline-flex items-center gap-1.5 rounded-md font-mono text-[13px] font-medium text-fg"
+      className="group/copy inline-flex items-center gap-1.5 rounded-md font-mono text-small font-medium text-fg"
     >
       {code}
       <span aria-live="polite" className="sr-only">

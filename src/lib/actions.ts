@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getSession, operator, SESSION_COOKIE, TEST_COOKIE } from "./session";
+import { checkLogin, EMAIL, hasErrors, type LoginFields } from "./validate";
 import { logActivity, orgs, sessions, settings, users, type User, type UserStatus } from "./demo/store";
 
 async function ip() {
@@ -20,14 +21,15 @@ async function guard() {
 
 /* ---------- Sign in and out ---------- */
 
-export type LoginState = { error?: "missing" | "invalid"; email?: string };
+export type LoginState = { fields?: LoginFields; error?: "invalid"; email?: string; at?: number };
 
 export async function login(_: LoginState, form: FormData): Promise<LoginState> {
   const email = String(form.get("email") ?? "").trim();
   const password = String(form.get("password") ?? "");
-  if (!email || !password) return { error: "missing", email };
+  const fields = checkLogin(email, password);
+  if (hasErrors(fields)) return { fields, email, at: Date.now() };
   // Demo: any address with a password of 8 or more characters signs in.
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8) return { error: "invalid", email };
+  if (password.length < 8) return { error: "invalid", email, at: Date.now() };
   const store = await cookies();
   store.set(SESSION_COOKIE, "demo", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 8 });
   logActivity({ actor: operator.name, role: "operator", kind: "signIn", target: "", ip: await ip() });
@@ -66,7 +68,7 @@ export async function inviteUser(_: InviteState, form: FormData): Promise<Invite
   const role = String(form.get("role") ?? "staff");
   const org = String(form.get("org") ?? "");
   if (name.length < 2) return { error: "name" };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "email" };
+  if (!EMAIL.test(email)) return { error: "email" };
   if (users.some((u) => u.email === email)) return { error: "taken" };
   if (!orgs.some((o) => o.name === org)) return { error: "org" };
   const chars = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
@@ -121,7 +123,7 @@ export async function saveProfile(_: SaveState, form: FormData): Promise<SaveSta
   const name = String(form.get("name") ?? "").trim();
   const email = String(form.get("email") ?? "").trim();
   if (name.length < 2) return { error: "name" };
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "email" };
+  if (!EMAIL.test(email)) return { error: "email" };
   settings.profile = { name, email };
   logActivity({ actor: s.name, role: "operator", kind: "settingsSaved", target: "profil", ip: await ip() });
   return { ok: true, at: Date.now() };

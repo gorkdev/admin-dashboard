@@ -29,21 +29,26 @@ export function ConfirmDialog({
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      d.showModal();
+      // Focus the dialog itself, so no button shows a ring before the user acts.
+      d.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
 
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       onCancel={(e) => {
         e.preventDefault();
         if (!pending) onCancel();
       }}
-      className="m-auto w-[min(420px,calc(100%-32px))] rounded-xl bg-bg p-0 text-fg shadow-pop backdrop:bg-overlay"
+      className="m-auto w-[min(420px,calc(100%-32px))] rounded-xl bg-bg p-0 outline-none text-fg shadow-pop backdrop:bg-overlay"
     >
       <div className="p-6">
-        <h2 className="text-base leading-6 font-semibold">{title}</h2>
+        <h2 className="text-title font-semibold">{title}</h2>
         <p className="mt-2 text-muted">{body}</p>
       </div>
       <div className="flex justify-end gap-2 border-t px-6 py-4">

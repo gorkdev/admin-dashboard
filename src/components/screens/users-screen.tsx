@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition } from "react";
 import { useSearchParams } from "next/navigation";
 import { FlaskConical, Plus } from "lucide-react";
 import type { User } from "@/lib/demo/store";
@@ -21,6 +21,8 @@ import { Tag } from "@/components/ui/tag";
 import { Avatar } from "@/components/ui/avatar";
 import { CopyCode } from "@/components/copy-code";
 import { toast } from "@/components/ui/toast";
+import { Field, Notice, Select, TextInput } from "@/components/ui/field";
+import { checkPerson, hasErrors, type PersonFields } from "@/lib/validate";
 
 const STATUS_TABS = [
   ["", "all"],
@@ -67,7 +69,7 @@ export function UsersScreen({
           <Avatar name={r.name} />
           <span className="min-w-0">
             <span className="block font-medium">{r.name}</span>
-            <span className="block truncate text-[13px] leading-[18px] text-muted">{r.email}</span>
+            <span className="block truncate text-small text-muted">{r.email}</span>
           </span>
         </span>
       ),
@@ -131,7 +133,7 @@ export function UsersScreen({
                   <span className="truncate font-medium">{r.name}</span>
                   <Tag status={r.status}>{u.statuses[r.status]}</Tag>
                 </span>
-                <span className="block truncate text-[13px] leading-[18px] text-muted">
+                <span className="block truncate text-small text-muted">
                   {u.roles[r.role]} · {r.org}
                 </span>
               </span>
@@ -272,9 +274,9 @@ function UserSheet({
           ]}
         />
         {!readOnly && (
-          <p className="mt-4 rounded-lg bg-sunken px-3 py-2.5 text-[13px] leading-[18px] text-muted">
-            {canTest ? u.testAsHint : u.testAdminBlocked}
-          </p>
+          <div className="mt-4">
+            <Notice tone={canTest ? "info" : "warning"}>{canTest ? u.testAsHint : u.testAdminBlocked}</Notice>
+          </div>
         )}
         <h3 className="mt-6 font-semibold">{u.recent}</h3>
         {recent === null ? (
@@ -329,8 +331,6 @@ export function InviteButton({ label }: { label: string }) {
   );
 }
 
-const inputCls =
-  "h-10 w-full rounded-lg border bg-bg px-3 outline-none hover:border-control focus-visible:border-brand focus-visible:outline-none aria-invalid:border-danger";
 
 function InviteSheet({
   open,
@@ -347,17 +347,23 @@ function InviteSheet({
 }) {
   const u = s.users;
   const [state, action, pending] = useActionState<InviteState, FormData>(inviteUser, {});
+  const [fields, setFields] = useState<PersonFields & { taken?: boolean }>({});
   // A fresh form after each successful invitation.
   const formKey = state.user ? state.at : 0;
+  const [seen, setSeen] = useState(0);
+  if (state.at && state.at !== seen) {
+    setSeen(state.at);
+    const e = state.error;
+    setFields(e === "name" ? { name: "short" } : e === "email" ? { email: "format" } : e === "taken" ? { taken: true } : e === "org" ? { org: "required" } : {});
+  }
+  const handled = useRef(0);
   useEffect(() => {
+    if (!state.at || handled.current === state.at) return;
+    handled.current = state.at;
     if (state.user) onInvited(state.user);
     if (state.error === "test-mode") toast(u.testModeError, "error");
-    // Only when a new result arrives.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
-  const err = state.error;
-  const msg = (k: InviteState["error"]) =>
-    k === "name" ? u.nameError : k === "email" ? u.emailError : k === "taken" ? u.takenError : k === "org" ? u.orgError : "";
+  }, [state, onInvited, u.testModeError]);
+  const emailMsg = fields.email ? u.emailError : fields.taken ? u.takenError : null;
   return (
     <Sheet
       open={open}
@@ -376,28 +382,34 @@ function InviteSheet({
       }
     >
       <p className="text-muted">{u.inviteHint}</p>
-      <form key={formKey} id="invite-form" action={action} noValidate className="mt-5 grid gap-5">
-        <label className="grid gap-1.5">
-          <span className="font-medium">{u.fullName}</span>
-          <input name="name" autoComplete="off" aria-invalid={err === "name"} className={inputCls} />
-          {err === "name" && <span className="text-[13px] text-danger">{msg(err)}</span>}
-        </label>
-        <label className="grid gap-1.5">
-          <span className="font-medium">{u.email}</span>
-          <input name="email" type="email" autoComplete="off" aria-invalid={err === "email" || err === "taken"} className={inputCls} />
-          {(err === "email" || err === "taken") && <span className="text-[13px] text-danger">{msg(err)}</span>}
-        </label>
-        <label className="grid gap-1.5">
-          <span className="font-medium">{u.role}</span>
-          <select name="role" defaultValue="staff" className={`${inputCls} appearance-none`}>
+      <form
+        key={formKey}
+        id="invite-form"
+        action={action}
+        noValidate
+        onSubmit={(e) => {
+          const d = new FormData(e.currentTarget);
+          const found = checkPerson(String(d.get("name") ?? ""), String(d.get("email") ?? ""), String(d.get("org") ?? ""));
+          setFields(found);
+          if (hasErrors(found)) e.preventDefault();
+        }}
+        className="mt-6 grid gap-4"
+      >
+        <Field id="invite-name" label={u.fullName} error={fields.name ? u.nameError : null}>
+          <TextInput id="invite-name" name="name" autoComplete="off" invalid={Boolean(fields.name)} />
+        </Field>
+        <Field id="invite-email" label={u.email} error={emailMsg}>
+          <TextInput id="invite-email" name="email" type="email" inputMode="email" autoComplete="off" invalid={Boolean(emailMsg)} />
+        </Field>
+        <Field id="invite-role" label={u.role}>
+          <Select id="invite-role" name="role" defaultValue="staff">
             <option value="staff">{u.roles.staff}</option>
             <option value="manager">{u.roles.manager}</option>
             <option value="admin">{u.roles.admin}</option>
-          </select>
-        </label>
-        <label className="grid gap-1.5">
-          <span className="font-medium">{u.organisation}</span>
-          <select name="org" defaultValue="" aria-invalid={err === "org"} className={`${inputCls} appearance-none`}>
+          </Select>
+        </Field>
+        <Field id="invite-org" label={u.organisation} error={fields.org ? u.orgError : null}>
+          <Select id="invite-org" name="org" defaultValue="" invalid={Boolean(fields.org)}>
             <option value="" disabled>
               {u.chooseOrg}
             </option>
@@ -406,9 +418,8 @@ function InviteSheet({
                 {o}
               </option>
             ))}
-          </select>
-          {err === "org" && <span className="text-[13px] text-danger">{msg(err)}</span>}
-        </label>
+          </Select>
+        </Field>
       </form>
     </Sheet>
   );

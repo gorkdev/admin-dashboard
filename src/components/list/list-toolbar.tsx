@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LoaderCircle, Search } from "lucide-react";
 import { queryString, type ListParam, type ListQuery } from "@/lib/lists";
+import { Select } from "@/components/ui/field";
 
 export type Tab = { value: string; label: string; count?: number };
 export type Filter = { param: ListParam; label: string; all: string; options: { value: string; label: string }[] };
@@ -76,29 +77,21 @@ export function ListToolbar({
         </label>
         {filters.map((f) => (
           <label key={f.param} className="grid w-full gap-1 sm:w-52">
-            <span className="text-xs leading-4 font-medium text-muted">{f.label}</span>
-            <span className="relative">
-              <select
-                value={query[f.param] ?? ""}
-                disabled={isPending}
-                onChange={(e) => apply({ ...query, [f.param]: e.target.value || undefined }, f.param)}
-                className="h-9 w-full appearance-none rounded-lg border bg-bg pr-9 pl-3 outline-none hover:border-control focus-visible:border-brand focus-visible:outline-none disabled:text-muted"
-              >
-                <option value="">{f.all}</option>
-                {f.options.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
-              {busy(f.param) ? (
-                <LoaderCircle aria-hidden size={16} strokeWidth={2} className="spin pointer-events-none absolute top-2.5 right-2.5 text-muted" />
-              ) : (
-                <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute top-2.5 right-2.5 size-4 fill-none stroke-current stroke-[1.75] text-muted">
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
-              )}
-            </span>
+            <span className="text-caption font-medium text-muted">{f.label}</span>
+            <Select
+              compact
+              value={query[f.param] ?? ""}
+              disabled={isPending}
+              pending={busy(f.param)}
+              onChange={(e) => apply({ ...query, [f.param]: e.target.value || undefined }, f.param)}
+            >
+              <option value="">{f.all}</option>
+              {f.options.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </Select>
           </label>
         ))}
         {filtered && (
@@ -127,13 +120,13 @@ export function ListToolbar({
                 aria-selected={selected}
                 disabled={isPending}
                 onClick={() => !selected && apply({ ...query, [tabParam]: t.value || undefined }, `tab:${t.value}`)}
-                className={`relative inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                className={`relative inline-flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-small font-medium whitespace-nowrap transition-colors ${
                   selected ? "bg-selected text-fg" : "text-muted enabled:hover:bg-hover enabled:hover:text-fg"
                 }`}
               >
                 <span className={loading ? "invisible" : ""}>{t.label}</span>
                 {t.count !== undefined && (
-                  <span className={`num text-xs ${loading ? "invisible" : "text-muted"}`}>
+                  <span className={`num text-caption ${loading ? "invisible" : "text-muted"}`}>
                     {new Intl.NumberFormat(numberLocale).format(t.count)}
                   </span>
                 )}
