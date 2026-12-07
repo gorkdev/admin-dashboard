@@ -1,4 +1,4 @@
-import type { Locale } from "./prefs";
+import type { Locale } from "./prefs-shared";
 
 const intlLocale: Record<Locale, string> = { tr: "tr-TR", en: "en-GB" };
 

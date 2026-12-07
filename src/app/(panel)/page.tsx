@@ -5,31 +5,27 @@ import { getDict } from "@/lib/i18n";
 import { count, dateTime, longDate, money, percent, time } from "@/lib/format";
 import {
   NOW,
-  pending,
   periods,
-  recentPayments,
   statsByPeriod,
   today,
   todayByHour,
   yesterdayByHour,
   type Period,
-  type PaymentStatus,
 } from "@/lib/demo-data";
 import { TakingsChart } from "@/components/takings-chart";
 import { PeriodSwitch } from "@/components/period-switch";
 import { CopyCode } from "@/components/copy-code";
-
-const statusTag: Record<PaymentStatus, string> = {
-  paid: "tag-success",
-  refunded: "tag-neutral",
-  failed: "tag-danger",
-  pending: "tag-warning",
-};
+import { pendingWork } from "@/lib/demo/queries";
+import { payments } from "@/lib/demo/store";
+import { Tag } from "@/components/ui/tag";
 
 export default async function TodayPage({ searchParams }: PageProps<"/">) {
   const { locale } = await getPrefs();
   const t = getDict(locale);
   const d = t.dashboard;
+  const pending = pendingWork();
+  const recentPayments = payments.slice(0, 6);
+  const open = (code: string) => `/tahsilatlar?kayit=${code.toLowerCase()}`;
   const donem = (await searchParams).donem;
   const period: Period = periods.includes(donem as Period) ? (donem as Period) : "30-gun";
   const s = statsByPeriod[period];
@@ -79,7 +75,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
           <h1 className="text-[28px] leading-9 font-medium tracking-[-0.01em]">{d.title}</h1>
           <p className="text-muted first-letter:uppercase">{longDate(NOW, locale)}</p>
         </div>
-        <Link href="/kullanicilar" className="btn btn-primary">
+        <Link href="/kullanicilar?davet=1" className="btn btn-primary">
           <Plus aria-hidden size={16} strokeWidth={2} />
           {d.newUser}
         </Link>
@@ -127,8 +123,8 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
               const sub =
                 p.kind === "approvals"
                   ? d.pending.approvals.sub(p.days ?? 0)
-                  : p.kind === "refunds"
-                    ? d.pending.refunds.sub(money(p.amount ?? 0, locale))
+                  : p.kind === "overdue"
+                    ? d.pending.overdue.sub(money(p.amount ?? 0, locale))
                     : d.pending[p.kind].sub();
               return (
                 <li key={p.kind} className="border-b last:border-b-0">
@@ -187,16 +183,18 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
         </div>
         <ul className="mt-3 md:hidden">
           {recentPayments.map((p) => (
-            <li key={p.code} className="grid gap-1 border-b py-3">
+            <li key={p.code} className="border-b">
+              <Link href={open(p.code)} className="grid gap-1 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="mono font-medium">{money(p.amount, locale)}</span>
-                <span className={`tag ${statusTag[p.status]}`}>{t.status[p.status]}</span>
+                <Tag status={p.status}>{t.status[p.status]}</Tag>
               </div>
               <div className="truncate">{p.org}</div>
               <div className="flex items-center justify-between gap-3 text-muted">
-                <CopyCode code={p.code} label={t.table.copy} done={t.table.copied} />
-                <span className="mono whitespace-nowrap">{dateTime(p.at, locale)}</span>
+                <span className="mono">{p.code}</span>
+                <span className="mono whitespace-nowrap">{dateTime(new Date(p.at), locale)}</span>
               </div>
+              </Link>
             </li>
           ))}
         </ul>
@@ -216,18 +214,22 @@ export default async function TodayPage({ searchParams }: PageProps<"/">) {
             </thead>
             <tbody>
               {recentPayments.map((p) => (
-                <tr key={p.code} className="hover:bg-hover">
+                <tr key={p.code} className="relative hover:bg-hover">
                   <td className="mono border-b py-3 pr-6 text-right font-medium">{money(p.amount, locale)}</td>
                   <td className="border-b py-3 pr-6">
-                    <span className={`tag ${statusTag[p.status]}`}>{t.status[p.status]}</span>
+                    <Tag status={p.status}>{t.status[p.status]}</Tag>
                   </td>
-                  <td className="border-b py-3 pr-6">{p.org}</td>
-                  <td className="hidden border-b py-3 pr-6 text-muted lg:table-cell">{p.description[locale]}</td>
                   <td className="border-b py-3 pr-6">
+                    <Link href={open(p.code)} className="after:absolute after:inset-0 focus-visible:outline-none">
+                      {p.org}
+                    </Link>
+                  </td>
+                  <td className="hidden border-b py-3 pr-6 text-muted lg:table-cell">{p.description[locale]}</td>
+                  <td className="relative z-10 border-b py-3 pr-6">
                     <CopyCode code={p.code} label={t.table.copy} done={t.table.copied} />
                   </td>
                   <td className="mono border-b py-3 text-right whitespace-nowrap text-muted">
-                    {dateTime(p.at, locale)}
+                    {dateTime(new Date(p.at), locale)}
                   </td>
                 </tr>
               ))}

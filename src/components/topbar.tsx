@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, PanelLeft, Search, X } from "lucide-react";
+import { LogOut, Menu, PanelLeft, Search, X } from "lucide-react";
+import { logout } from "@/lib/actions";
 import { useRouter } from "next/navigation";
 import { NavLinks } from "./nav-links";
 import { Logo } from "./logo";
@@ -15,11 +16,13 @@ type Labels = Pick<Dict, "product" | "nav" | "search" | "prefs">;
 
 export function Topbar({
   labels,
+  logoutLabel,
   sidebar,
   theme,
   locale,
 }: {
   labels: Labels;
+  logoutLabel: string;
   sidebar: SidebarState;
   theme: Theme;
   locale: Locale;
@@ -67,7 +70,7 @@ export function Topbar({
   }
 
   return (
-    <header className="sticky top-0 z-20 flex h-(--topbar-h) items-center gap-3 border-b bg-bg px-4 lg:px-8">
+    <header className="sticky top-(--strip-h,0px) z-20 flex h-(--topbar-h) items-center gap-3 border-b bg-bg px-4 lg:px-8">
       <button
         type="button"
         onClick={toggleSidebar}
@@ -146,6 +149,12 @@ export function Topbar({
         <div className="flex-1 overflow-y-auto p-4">
           <NavLinks labels={labels.nav} onNavigate={() => setDrawer(false)} />
         </div>
+        <form action={logout} className="shrink-0 border-t p-4">
+          <button type="submit" className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 font-medium text-muted hover:bg-hover hover:text-fg">
+            <LogOut aria-hidden size={18} strokeWidth={1.75} />
+            {logoutLabel}
+          </button>
+        </form>
       </div>
     </header>
   );

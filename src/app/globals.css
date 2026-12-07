@@ -206,6 +206,16 @@
   .btn-secondary:hover:not(:disabled) {
     background: var(--hover);
   }
+  .btn-danger {
+    background: var(--danger);
+    color: #ffffff;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: oklch(from var(--danger) calc(l - 0.04) c h);
+  }
+  [data-theme="dark"] .btn-danger {
+    color: var(--n-950);
+  }
   .icon-btn {
     display: grid;
     place-items: center;

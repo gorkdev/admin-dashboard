@@ -23,7 +23,9 @@ const tr = {
     title: "Arama",
     resultsFor: "sonuçları",
     empty: "Sonuç bulunamadı",
-    emptyHint: "Kurum adı ya da tahsilat kodu ile arayın.",
+    emptyHint: "Ad, e-posta, kurum adı ya da kayıt kodu ile arayın.",
+    users: "Kullanıcılar",
+    showAll: "{n} sonucun tümünü gör",
     organisations: "Kurumlar",
     payments: "Tahsilatlar",
   },
@@ -51,9 +53,9 @@ const tr = {
     pendingCount: (n: number) => `${n} iş`,
     pending: {
       approvals: { title: "hesap onay bekliyor", sub: (d: number) => `En eskisi ${d} gün önce açıldı` },
-      refunds: { title: "iade talebi incelenmedi", sub: (amount: string) => `Toplam ${amount}` },
-      failedPayments: { title: "tahsilat başarısız oldu", sub: () => "Kart reddedildi, kurum bilgilendirilmedi" },
-      contracts: { title: "kurumun sözleşmesi bitiyor", sub: () => "Bu hafta içinde" },
+      overdue: { title: "faturanın vadesi geçti", sub: (amount: string) => `Toplam ${amount}` },
+      failedPayments: { title: "tahsilat başarısız oldu", sub: () => "Kart reddedildi ya da havale gelmedi" },
+      contracts: { title: "kurumun sözleşmesi bitiyor", sub: () => "30 gün içinde" },
     },
     periodTitle: {
       "7-gun": "Son 7 gün",
@@ -95,11 +97,15 @@ const tr = {
     failed: "Başarısız",
     pending: "Bekliyor",
   },
-  unbuilt: "Bu ekran şablonun sonraki adımında eklenecek.",
   backToToday: "Bugün ekranına dön",
   notFound: {
     title: "Sayfa bulunamadı",
     body: "Aradığınız adres taşınmış ya da hiç var olmamış olabilir.",
+  },
+  error: {
+    title: "Bir sorun oluştu",
+    body: "Sayfa yüklenemedi. Yeniden deneyin, sorun sürerse hata kodunu destek ekibine iletin.",
+    retry: "Yeniden dene",
   },
   offline: {
     title: "Bağlantı yok",
@@ -137,7 +143,9 @@ const en: Dict = {
     title: "Search",
     resultsFor: "results",
     empty: "No results",
-    emptyHint: "Search by organisation name or payment code.",
+    emptyHint: "Search by name, email, organisation or record code.",
+    users: "Users",
+    showAll: "See all {n} results",
     organisations: "Organisations",
     payments: "Payments",
   },
@@ -165,9 +173,9 @@ const en: Dict = {
     pendingCount: (n: number) => `${n} items`,
     pending: {
       approvals: { title: "accounts awaiting approval", sub: (d: number) => `Oldest opened ${d} days ago` },
-      refunds: { title: "refund requests not reviewed", sub: (amount: string) => `${amount} in total` },
-      failedPayments: { title: "payments failed", sub: () => "Card declined, organisation not told" },
-      contracts: { title: "contracts ending", sub: () => "This week" },
+      overdue: { title: "invoices overdue", sub: (amount: string) => `${amount} in total` },
+      failedPayments: { title: "payments failed", sub: () => "Card declined or transfer not received" },
+      contracts: { title: "contracts ending", sub: () => "Within 30 days" },
     },
     periodTitle: {
       "7-gun": "Last 7 days",
@@ -209,11 +217,15 @@ const en: Dict = {
     failed: "Failed",
     pending: "Pending",
   },
-  unbuilt: "This screen comes in the next step of the template.",
   backToToday: "Back to Today",
   notFound: {
     title: "Page not found",
     body: "The address you are looking for may have moved or never existed.",
+  },
+  error: {
+    title: "Something went wrong",
+    body: "The page could not load. Try again, and if it keeps failing, send the error code to support.",
+    retry: "Try again",
   },
   offline: {
     title: "No connection",
