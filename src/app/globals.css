@@ -1,26 +1,391 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Only the brand colour and the logo change per product:
+ * set --brand-light and --brand-dark (OKLCH) and the rest follows.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --n-0: #ffffff;
+  --n-50: oklch(0.972 0.003 260);
+  --n-100: oklch(0.945 0.004 260);
+  --n-200: oklch(0.912 0.005 260);
+  --n-400: oklch(0.705 0.01 260);
+  --n-500: oklch(0.6 0.012 260);
+  --n-600: oklch(0.48 0.012 260);
+  --n-700: oklch(0.38 0.012 260);
+  --n-800: oklch(0.3 0.01 260);
+  --n-850: oklch(0.255 0.008 260);
+  --n-900: oklch(0.215 0.008 260);
+  --n-925: oklch(0.19 0.007 260);
+  --n-950: oklch(0.165 0.006 260);
+
+  --brand-light: oklch(0.5 0.11 235);
+  --brand-dark: oklch(0.72 0.11 235);
+
+  --sidebar-open: 248px;
+  --sidebar-closed: 64px;
+  --topbar-h: 56px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: var(--n-0);
+  --sunken: var(--n-50);
+  --hover: var(--n-50);
+  --selected: var(--n-100);
+  --fg: var(--n-900);
+  --muted: var(--n-600);
+  --line: var(--n-200);
+  --control: var(--n-500);
+  --brand: var(--brand-light);
+  --brand-ink: oklch(from var(--brand-light) calc(l - 0.04) c h);
+  --on-brand: #ffffff;
+  --brand-soft: color-mix(in oklch, var(--brand) 10%, var(--bg));
+  --chart-past: var(--n-400);
+  --success: oklch(0.48 0.11 150);
+  --success-soft: oklch(0.955 0.035 150);
+  --warning: oklch(0.5 0.11 65);
+  --warning-soft: oklch(0.96 0.045 85);
+  --danger: oklch(0.52 0.19 27);
+  --danger-soft: oklch(0.955 0.03 27);
+  --info: oklch(0.5 0.11 245);
+  --info-soft: oklch(0.955 0.03 245);
+  --overlay: oklch(0.2 0.01 260 / 0.4);
+  --shadow-pop: 0 12px 32px -8px oklch(0.2 0.01 260 / 0.18), 0 2px 6px oklch(0.2 0.01 260 / 0.08), 0 0 0 1px var(--line);
+}
+
+/* Dark is its own mapping, not an inversion of light. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--n-925);
+  --sunken: var(--n-950);
+  --hover: var(--n-850);
+  --selected: var(--n-800);
+  --fg: oklch(0.955 0.003 260);
+  --muted: var(--n-400);
+  --line: var(--n-800);
+  --control: var(--n-500);
+  --brand: var(--brand-dark);
+  --brand-ink: var(--brand-dark);
+  --on-brand: oklch(0.18 0.02 235);
+  --brand-soft: color-mix(in oklch, var(--brand) 16%, var(--bg));
+  --chart-past: var(--n-700);
+  --success: oklch(0.76 0.13 150);
+  --success-soft: oklch(0.3 0.05 150);
+  --warning: oklch(0.8 0.12 80);
+  --warning-soft: oklch(0.31 0.05 75);
+  --danger: oklch(0.72 0.15 25);
+  --danger-soft: oklch(0.3 0.07 25);
+  --info: oklch(0.76 0.1 245);
+  --info-soft: oklch(0.3 0.05 245);
+  --overlay: oklch(0.08 0.01 260 / 0.6);
+  --shadow-pop: 0 12px 32px -8px oklch(0 0 0 / 0.55), 0 0 0 1px var(--n-800);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  [data-theme="system"] {
+    color-scheme: dark;
+    --bg: var(--n-925);
+    --sunken: var(--n-950);
+    --hover: var(--n-850);
+    --selected: var(--n-800);
+    --fg: oklch(0.955 0.003 260);
+    --muted: var(--n-400);
+    --line: var(--n-800);
+    --control: var(--n-500);
+    --brand: var(--brand-dark);
+    --brand-ink: var(--brand-dark);
+    --on-brand: oklch(0.18 0.02 235);
+    --brand-soft: color-mix(in oklch, var(--brand) 16%, var(--bg));
+    --chart-past: var(--n-700);
+    --success: oklch(0.76 0.13 150);
+    --success-soft: oklch(0.3 0.05 150);
+    --warning: oklch(0.8 0.12 80);
+    --warning-soft: oklch(0.31 0.05 75);
+    --danger: oklch(0.72 0.15 25);
+    --danger-soft: oklch(0.3 0.07 25);
+    --info: oklch(0.76 0.1 245);
+    --info-soft: oklch(0.3 0.05 245);
+    --overlay: oklch(0.08 0.01 260 / 0.6);
+    --shadow-pop: 0 12px 32px -8px oklch(0 0 0 / 0.55), 0 0 0 1px var(--n-800);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-bg: var(--bg);
+  --color-sunken: var(--sunken);
+  --color-hover: var(--hover);
+  --color-selected: var(--selected);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-control: var(--control);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--on-brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-overlay: var(--overlay);
+
+  --shadow-pop: var(--shadow-pop);
+  --ease-out: var(--ease-out);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  /* One border standard for the whole app. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--line);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 120ms, transform 120ms;
+  }
+  .btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .btn:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  .btn-primary {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--brand-ink);
+  }
+  [data-theme="dark"] .btn-primary:hover:not(:disabled) {
+    background: oklch(from var(--brand) calc(l + 0.05) c h);
+  }
+  .btn-secondary {
+    background: var(--bg);
+    border-color: var(--line);
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: var(--hover);
+  }
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 120ms, color 120ms;
+  }
+  .icon-btn:hover {
+    background: var(--hover);
+    color: var(--fg);
+  }
+
+  /* Status tag: soft fill, coloured dot. */
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .tag-success {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .tag-warning {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+  .tag-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .tag-info {
+    background: var(--info-soft);
+    color: var(--info);
+  }
+  .tag-neutral {
+    background: var(--selected);
+    color: var(--muted);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Shell and collapsible sidebar ---------- */
+html {
+  --sidebar-w: var(--sidebar-open);
+}
+html[data-sidebar="collapsed"] {
+  --sidebar-w: var(--sidebar-closed);
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  transition: width 240ms var(--ease-out);
+}
+.shell-main {
+  padding-left: var(--sidebar-w);
+  transition: padding-left 240ms var(--ease-out);
+}
+.nav-label,
+.nav-text,
+.me-text {
+  transition: opacity 160ms var(--ease-out);
+  white-space: nowrap;
+}
+html[data-sidebar="collapsed"] .nav-label,
+html[data-sidebar="collapsed"] .nav-text,
+html[data-sidebar="collapsed"] .me-text {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Collapsed rows are short enough to never scroll, so name tips can leave the bar. */
+html[data-sidebar="collapsed"] .sidebar,
+html[data-sidebar="collapsed"] .sidebar-scroll {
+  overflow: visible;
+}
+html[data-sidebar="collapsed"] .nav-item {
+  gap: 0;
+}
+html[data-sidebar="collapsed"] .nav-text {
+  flex: 0 0 0;
+}
+.nav-divider {
+  opacity: 0;
+  transition: opacity 160ms var(--ease-out);
+}
+html[data-sidebar="collapsed"] .nav-divider {
+  opacity: 1;
+}
+
+/* Name tip for icon-only rows. */
+.nav-tip {
+  position: absolute;
+  left: calc(100% + 12px);
+  top: 50%;
+  translate: -4px -50%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms, translate 120ms;
+  z-index: 50;
+}
+html[data-sidebar="collapsed"] .nav-item:hover .nav-tip,
+html[data-sidebar="collapsed"] .nav-item:focus-visible .nav-tip {
+  opacity: 1;
+  translate: 0 -50%;
+}
+
+@media (max-width: 1023.98px) {
+  .shell-main {
+    padding-left: 0;
+  }
+}
+
+/* Mobile menu: opens from the right, full width. */
+.drawer {
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 280ms var(--ease-out), visibility 0s linear 280ms;
+}
+.drawer[data-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 280ms var(--ease-out), visibility 0s;
+}
+
+.popover {
+  animation: pop-in 140ms var(--ease-out);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    translate: 0 -4px;
+  }
+}
+
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+.spin {
+  animation: spin 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
 }

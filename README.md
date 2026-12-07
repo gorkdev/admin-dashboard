@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Admin dashboard
 
-## Getting Started
+A starter admin panel built with Next.js 16 and Tailwind CSS 4. Only the logo and one brand colour change per product. Everything else stays the same across products.
 
-First, run the development server:
+The first screen is **Today** (`/`):
+
+- Today's takings against yesterday, as one line chart.
+- A short list of jobs waiting for someone.
+- The last 7 days, 30 days or 12 months as four figures.
+- Recent payments, with a CSV export.
+
+The other menu entries are placeholders until their screens are added.
+
+## What is included
+
+- **Collapsible sidebar.** The toggle sits at the left of the top bar. The sidebar animates between 248 px and 64 px, and the state is kept in a cookie, so the page renders at the right width on the first paint. When the sidebar is collapsed, icons show their name on hover and on keyboard focus.
+- **Mobile menu.** Below 1024 px a hamburger in the top bar opens a full-width menu from the right.
+- **Turkish and English.** The language is kept in the `lang` cookie and the dictionaries live in `src/lib/i18n.ts`. Numbers, money and dates are formatted per language: `18.420,50 TL` in Turkish, `18,420.50 TL` in English.
+- **Light, dark and system themes.** The theme is kept in the `theme` cookie. Dark mode is its own token mapping, not an inverted light theme. All text and background pairs pass WCAG 2.2 AA.
+- **Status tags.** Tags have a soft fill and a coloured dot: `tag-success`, `tag-warning`, `tag-danger`, `tag-info`, `tag-neutral`.
+- **Loading state.** Actions that wait for the server, such as changing the period or the language, disable their control and show a spinner inside it. The control keeps its size while it waits.
+- **Not indexed.** Every response carries `X-Robots-Tag: noindex, nofollow`, and every page has a robots meta tag. Nothing is blocked in `robots.txt`, so crawlers can still see the `noindex`.
+- **404 page.** The server returns a 404 status with the page HTML in the user's language.
+- **PWA.**
+  - A manifest with a maskable icon.
+  - A service worker that caches only static build files and an offline page. Pages and API responses are never cached.
+  - A reload prompt when a new version is installed.
+- **Turkish URLs.** Paths are in Turkish (`/kullanicilar`, `/islem-kaydi`, `?donem=30-gun`), and records are addressed by public codes, never database ids.
+
+## Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To build and run for production:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Make it yours
 
-## Learn More
+1. **Brand colour.** Set `--brand-light` and `--brand-dark` in `src/app/globals.css`. Use OKLCH, and keep white text on the light value at 4.5:1 contrast or more.
+2. **Name and logo.** Set `product` in both dictionaries in `src/lib/i18n.ts`. Replace the logo in `src/components/logo.tsx` and the icons in `public/icons/` and `src/app/icon.svg`.
+3. **Data.** Replace `src/lib/demo-data.ts` with real queries. The screens depend only on the shapes in that file.
+4. **User.** Replace the demo operator in `src/app/(panel)/layout.tsx` with the signed-in user from your auth.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/app/(panel)/        screens inside the shell (sidebar and top bar)
+src/app/not-found.tsx   404
+src/app/cevrimdisi/     offline page used by the service worker
+src/components/         shell, chart, period switch, preference menu
+src/lib/                preferences, dictionaries, formatting, demo data
+public/sw.js            service worker
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Credits
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Fonts: [Geist and Geist Mono](https://vercel.com/font), SIL Open Font License 1.1, loaded with `next/font`.
+- Icons: [Lucide](https://lucide.dev), ISC License.
