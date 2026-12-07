@@ -173,7 +173,6 @@ const tr = {
     submit: "Giriş yap",
     missing: "E-posta ve şifreyi yazın.",
     invalid: "E-posta ya da şifre hatalı.",
-    demo: "Deneme sürümü: geçerli biçimde bir e-posta ve en az 8 karakterlik bir şifreyle girebilirsiniz.",
   },
   test: {
     strip: "{name} olarak görüyorsunuz. İşlemler kaydedilmiyor.",
@@ -356,7 +355,6 @@ const en: Screens = {
     submit: "Sign in",
     missing: "Enter your email and password.",
     invalid: "Email or password is wrong.",
-    demo: "Demo: sign in with any valid email address and a password of at least 8 characters.",
   },
   test: {
     strip: "You are viewing as {name}. Nothing is being saved.",
